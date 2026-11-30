@@ -52,6 +52,8 @@ export const QUERY_KEYS = {
   /** Cache key for the candidate sites of a label list. */
   candidates: (labels: string[]) =>
     ['raidr_agent', 'candidates', labels.join(',')] as const,
+  /** Cache key for routing a request (mutation; included for consistency). */
+  route: (request: string) => ['raidr_agent', 'route', request] as const,
   /** Cache key for one site's MCP manifest. */
   siteManifest: (apiHost: string) =>
     ['raidr_agent', 'site-manifest', apiHost] as const,

@@ -85,6 +85,26 @@ describe('v2 agent calls', () => {
       'https://a.example/api/v1/sites/api.lu.ma%3A8443/context'
     );
   });
+
+  it('posts the request to /route with the Firebase token', async () => {
+    const net = mock();
+    const client = new RaidrAgentClient({
+      baseUrl: 'https://a.example',
+      networkClient: net,
+    });
+    const body = {
+      request: 'events tonight',
+      originHints: ['lu.ma'],
+    };
+    await client.route(body, 'tok');
+    expect(net.post).toHaveBeenCalledWith(
+      'https://a.example/api/v1/route',
+      body,
+      expect.objectContaining({
+        headers: expect.objectContaining({ Authorization: 'Bearer tok' }),
+      })
+    );
+  });
 });
 
 describe('local mode calls', () => {
