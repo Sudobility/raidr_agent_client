@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
+  AgentRouteRequest,
+  AgentRouteResult,
   AgentSettingsResponse,
   BaseResponse,
   CandidateSite,
@@ -65,6 +67,22 @@ export function useUnderstandIntent(
       unwrap(
         await client.understandIntent(body, await required(getToken)),
         'understand the request'
+      ),
+  });
+}
+
+/** `POST /route` as a mutation: a request in, the ranked server/tool bundle out. */
+export function useRoute(
+  networkClient: NetworkClient,
+  baseUrl: string,
+  getToken: TokenGetter
+) {
+  const client = useClient(networkClient, baseUrl);
+  return useMutation<AgentRouteResult, Error, AgentRouteRequest>({
+    mutationFn: async body =>
+      unwrap(
+        await client.route(body, await required(getToken)),
+        'route the request'
       ),
   });
 }

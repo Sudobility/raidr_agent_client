@@ -1,5 +1,7 @@
 import type { HealthCheckData, NetworkClient } from '@sudobility/types';
 import type {
+  AgentRouteRequest,
+  AgentRouteResult,
   AgentSettingsResponse,
   AgentStepRequest,
   AgentStepResponse,
@@ -163,6 +165,24 @@ export class RaidrAgentClient {
       timeout: options?.timeout ?? 60_000,
     });
     return validateResponse<IntentResponse>(response.data, 'understandIntent');
+  }
+
+  /**
+   * Route a request (`POST /route`): one call that picks the MCP servers/tools
+   * for the request, each server flagged with whether the user can already use
+   * it and where to sign in otherwise.
+   */
+  async route(
+    body: AgentRouteRequest,
+    token: FirebaseIdToken,
+    options?: { timeout?: number }
+  ): Promise<BaseResponse<AgentRouteResult>> {
+    const url = buildUrl(this.baseUrl, '/api/v1/route');
+    const response = await this.networkClient.post(url, body, {
+      headers: createAuthHeaders(token),
+      timeout: options?.timeout ?? 60_000,
+    });
+    return validateResponse<AgentRouteResult>(response.data, 'route');
   }
 
   /** @deprecated Use {@link understandIntent}; a string is sent as `{ request }`. */
