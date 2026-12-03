@@ -9,6 +9,7 @@ import type {
   CandidateSite,
   IntentRequest,
   IntentResponse,
+  KeyProvider,
   LlmPayloadRequest,
   LlmPayloadResponse,
   PrepareRequest,
@@ -24,7 +25,7 @@ import type {
   SiteSearchHit,
   User,
 } from '@sudobility/raidr_agent_types';
-import type { McpManifest } from '@sudobility/raidr_types';
+import type { ApiManifest } from '@sudobility/raidr_types';
 import type { FirebaseIdToken } from '../types';
 import {
   buildUrl,
@@ -168,7 +169,7 @@ export class RaidrAgentClient {
   }
 
   /**
-   * Route a request (`POST /route`): one call that picks the MCP servers/tools
+   * Route a request (`POST /route`): one call that picks the API manifests/tools
    * for the request, each server flagged with whether the user can already use
    * it and where to sign in otherwise.
    */
@@ -381,12 +382,12 @@ export class RaidrAgentClient {
     return validateResponse<CandidateSite[]>(response.data, 'getCandidates');
   }
 
-  /** A site's MCP manifest (`GET /sites/:apiHost/manifest`), for direct calls. */
+  /** A site's API manifest (`GET /sites/:apiHost/manifest`), for direct calls. */
   async getSiteManifest(
     apiHost: string,
     token: FirebaseIdToken,
     options?: { timeout?: number }
-  ): Promise<BaseResponse<McpManifest>> {
+  ): Promise<BaseResponse<ApiManifest>> {
     const url = buildUrl(
       this.baseUrl,
       `/api/v1/sites/${encodeURIComponent(apiHost)}/manifest`
@@ -395,7 +396,7 @@ export class RaidrAgentClient {
       headers: createAuthHeaders(token),
       timeout: options?.timeout,
     });
-    return validateResponse<McpManifest>(response.data, 'getSiteManifest');
+    return validateResponse<ApiManifest>(response.data, 'getSiteManifest');
   }
 
   /** A site's largest raster icon (`GET /sites/:apiHost/icon`). */
@@ -433,6 +434,23 @@ export class RaidrAgentClient {
       timeout: options?.timeout,
     });
     return validateResponse<SiteSearchHit[]>(response.data, 'searchSites');
+  }
+
+  /**
+   * Catalog APIs that need the user's own API key (`GET /key-providers`), for
+   * the app's Settings → API Keys screen. The list is derived from each
+   * manifest's auth, so new key-based APIs appear with no app change.
+   */
+  async listKeyProviders(
+    token: FirebaseIdToken,
+    options?: { timeout?: number }
+  ): Promise<BaseResponse<KeyProvider[]>> {
+    const url = buildUrl(this.baseUrl, '/api/v1/key-providers');
+    const response = await this.networkClient.get(url, {
+      headers: createAuthHeaders(token),
+      timeout: options?.timeout,
+    });
+    return validateResponse<KeyProvider[]>(response.data, 'listKeyProviders');
   }
 
   /** Store a finished local run for History (`POST /runs/import`). */

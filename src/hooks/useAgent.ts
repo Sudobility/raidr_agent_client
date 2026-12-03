@@ -20,7 +20,7 @@ import type {
   SiteAuthInfo,
   SiteContext,
 } from '@sudobility/raidr_agent_types';
-import type { McpManifest } from '@sudobility/raidr_types';
+import type { ApiManifest } from '@sudobility/raidr_types';
 import type { NetworkClient } from '@sudobility/types';
 import { RaidrAgentClient } from '../network/RaidrAgentClient';
 import { DEFAULT_GC_TIME, DEFAULT_STALE_TIME, QUERY_KEYS } from '../types';
@@ -243,7 +243,7 @@ export function useCandidates(
   });
 }
 
-/** One site's MCP manifest, fetched when `apiHost` is set. */
+/** One site's API manifest, fetched when `apiHost` is set. */
 export function useSiteManifest(
   networkClient: NetworkClient,
   baseUrl: string,
@@ -251,7 +251,7 @@ export function useSiteManifest(
   apiHost: string | null
 ) {
   const client = useClient(networkClient, baseUrl);
-  return useQuery<McpManifest, Error>({
+  return useQuery<ApiManifest, Error>({
     queryKey: QUERY_KEYS.siteManifest(apiHost ?? ''),
     queryFn: async () =>
       unwrap(
