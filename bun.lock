@@ -6,7 +6,7 @@
       "name": "@sudobility/raidr_agent_client",
       "devDependencies": {
         "@eslint/js": "~10.0.1",
-        "@sudobility/raidr_agent_types": "^0.0.41",
+        "@sudobility/raidr_agent_types": ">=0.0.41",
         "@sudobility/raidr_types": "^0.1.36",
         "@sudobility/types": "^1.11.3",
         "@tanstack/react-query": "~5.104.5",
